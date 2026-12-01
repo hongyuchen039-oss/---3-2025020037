@@ -19,7 +19,8 @@
 1. 使用 Ubuntu 20.04.6 LTS 安装镜像完成 Ubuntu 安装、手动分区与 GRUB 双系统引导菜单配置。
 2. 配置 VSCode 与 C++ 开发环境，编译并运行 Hello World。
 3. 排查启动、网络及软件安装过程中遇到的问题。
-4. 使用 Markdown 编写实验报告，记录操作步骤、实验截图、故障排查及总结。
+4. 使用 Git 完成仓库初始化、文件暂存、本地提交和远程推送。
+5. 使用 Markdown 编写实验报告，记录操作步骤、实验截图、故障排查及总结。
 
 ### 1.2 实验环境
 
@@ -33,6 +34,7 @@
 | 启动盘工具 | Rufus 4.16.2445 Portable（GPT / UEFI） |
 | 开发环境 | Ubuntu 下的 VSCode 与 C++ |
 | 网络环境 | 手机 USB 网络共享、校园网有线以太网 |
+| 版本控制 | Windows PowerShell 下的 Git `2.54.0.windows.1`，远程仓库托管于 GitHub |
 
 ### 1.3 实验成果
 
@@ -43,6 +45,7 @@
 | 网络连接 | 通过手机 USB 网络共享及校园有线网络恢复联网 |
 | 系统版本 | 使用 `lsb_release -a` 检查，显示 Ubuntu 22.04.5 LTS |
 | VSCode 与 C++ | 完成 VSCode 安装及 Hello World 程序运行 |
+| Git 版本控制 | 完成文件暂存、本地提交及 GitHub 远程推送，首次提交为 `663e6d4` |
 | Markdown 报告 | 完成实验过程、现场截图及故障排查记录 |
 
 ## 2. 实现过程（含主要步骤与截图）
@@ -322,6 +325,57 @@ Hello World
 
 图 19 显示 VSCode 中的 C++ 源代码以及终端输出 `Hello World`，表明本次程序已成功运行。
 
+### 2.8 Git 版本控制与远程仓库提交
+
+为记录实验报告、源代码及过程截图的修改历史，在 Windows PowerShell 中完成 Git 仓库初始化、文件暂存、本地提交和 GitHub 远程推送。
+
+#### 2.8.1 Git 环境检查与仓库初始化
+
+在实验材料所在的仓库根目录检查 Git 版本并配置提交者信息。以下命令中的姓名和邮箱以占位符表示。
+
+```powershell
+git --version
+git config --global user.name "你的 Git 用户名"
+git config --global user.email "你的 Git 邮箱"
+git init
+git add .
+git status
+```
+
+终端显示 Git 版本为 `2.54.0.windows.1`。初始化完成后，使用 `git add .` 将实验报告、源代码和过程截图加入暂存区，并通过 `git status` 核对待提交文件（见图 20）。
+
+![Git 初始化与文件暂存](../imgs/25_git_init.png.png)
+
+*图 20　Git 环境配置、仓库初始化与文件暂存。*
+
+#### 2.8.2 本地提交
+
+```powershell
+git commit -m "Week 1: Ubuntu dual boot and C++ environment setup"
+```
+
+首次提交的短哈希为 `663e6d4`。Git 显示此次提交涉及 27 个文件，新增 490 行文本（见图 21）。
+
+![Git 本地提交](../imgs/26_git_commit.png.png)
+
+*图 21　Git 首次本地提交及统计结果。*
+
+#### 2.8.3 远程推送与结果验证
+
+```powershell
+git branch -M main
+git remote add origin https://github.com/hongyuchen039-oss/BIUH-Internship-Group3.git
+git push -u origin main
+git status
+git log --oneline
+```
+
+将本地分支重命名为 `main`，添加 GitHub 远程仓库 `origin`，再推送并建立跟踪关系。终端显示此次推送写入 4.70 MiB 数据，推送完成后本地 `main` 与 `origin/main` 同步，工作区没有未提交的修改。两者均指向提交 `663e6d4`（见图 22）。
+
+![GitHub 远程推送](../imgs/27_git_push.png.png)
+
+*图 22　GitHub 远程推送结果及本地分支同步状态。*
+
 ## 3. 遇到的问题与解决方法
 
 ### 3.1 UEFI 启动顺序导致无法从 USB 启动
@@ -345,7 +399,7 @@ Something has gone seriously wrong: SBAT self-check failed: Security Policy Viol
 
 ![SBAT 报错](../imgs/20_sbat_error.jpg)
 
-*图 20　Ubuntu 启动阶段的 SBAT 安全策略报错。*
+*图 23　Ubuntu 启动阶段的 SBAT 安全策略报错。*
 
 **原因分析：** 报错指向引导程序的 SBAT 安全验证失败，推测与启动镜像中的引导组件和当前 Secure Boot 安全策略不兼容有关。
 
@@ -353,7 +407,7 @@ Something has gone seriously wrong: SBAT self-check failed: Security Policy Viol
 
 ![Secure Boot 设置](../imgs/21_secure_boot.jpg)
 
-*图 21　Secure Boot 设置为 Disabled 的配置界面（图中状态仍显示 Enabled，为保存重启前的配置）。*
+*图 24　Secure Boot 设置为 Disabled 的配置界面（图中状态仍显示 Enabled，为保存重启前的配置）。*
 
 **验证结果：** 调整后成功进入 Ubuntu 安装环境并继续磁盘分区与安装。此次处理绕过了相关启动安全验证。关闭 Secure Boot 会降低启动阶段的安全保护。
 
@@ -363,7 +417,7 @@ Something has gone seriously wrong: SBAT self-check failed: Security Policy Viol
 
 ![Swap 分区误操作](../imgs/22_swap_error.jpg)
 
-*图 22　首次创建 Swap 时误占全部预留空间。*
+*图 25　首次创建 Swap 时误占全部预留空间。*
 
 **原因分析：** 创建分区窗口的大小仍为默认值，目标 8590 MB 未实际生效；并非硬盘无法识别。
 
@@ -387,7 +441,7 @@ lspci -nnk | grep -iA3 network
 
 ![无线设备排查](../imgs/23_wifi_diagnostics.jpg)
 
-*图 23　使用 rfkill 和 lspci 排查无线网卡。*
+*图 26　使用 rfkill 和 lspci 排查无线网卡。*
 
 **原因分析：** 初步推测较旧的 Ubuntu 内核、驱动程序或固件可能无法充分支持较新的内置无线网卡及 USB 外置网卡。
 
@@ -409,7 +463,7 @@ lspci -nnk | grep -iA3 network
 
 ![升级及依赖冲突](../imgs/24_upgrade_dependencies.jpg)
 
-*图 24　Ubuntu 22.04.5 LTS 版本验证、软件源及软件包依赖错误。*
+*图 27　Ubuntu 22.04.5 LTS 版本验证、软件源及软件包依赖错误。*
 
 **处理过程：** 根据操作记录，针对依赖冲突尝试使用 APT 的依赖修复命令：
 
@@ -417,7 +471,7 @@ lspci -nnk | grep -iA3 network
 sudo apt --fix-broken install -y
 ```
 
-升级期间还出现了 `system-crash-notification` 崩溃报告弹窗，以及图 24 所示的 `appstreamcli: symbol lookup error`。这些现象使我进一步认识到发行版升级与软件包依赖关系、共享库版本之间的联系。
+升级期间还出现了 `system-crash-notification` 崩溃报告弹窗，以及图 27 所示的 `appstreamcli: symbol lookup error`。这些现象使我进一步认识到发行版升级与软件包依赖关系、共享库版本之间的联系。
 
 **实际成果：** `lsb_release -a` 显示 Ubuntu 22.04.5 LTS，后续成功启动 VSCode 并运行 C++ 测试程序。
 
@@ -467,6 +521,8 @@ g++ hello.cpp -o hello
 ### 4.1 核心知识点理解
 
 通过本周实习，我认识到 UEFI 启动顺序决定固件优先加载的启动设备，而 GRUB 负责提供操作系统选择与引导。Secure Boot 是独立于启动顺序的安全验证机制。手动分区需要先确认目标磁盘、剩余容量、文件系统和挂载点，再核对写入范围。EFI 分区与 Ext4 根分区承担不同功能，Swap 不是普通文件存储空间。Linux 系统识别硬件与正确加载驱动也并非同一件事；需要结合设备信息、阻断状态、驱动和固件等多方面证据进行判断。C++ 程序的成功运行则验证了基础开发环境的可用性。
+
+通过 Git 实践，我理解了工作区、暂存区、本地仓库与远程仓库之间的关系。`git add` 将选定的修改加入暂存区，`git commit` 将暂存内容记录为一次本地提交，`git push` 将本地提交同步到远程仓库。
 
 ### 4.2 工程实践与排错经验
 
