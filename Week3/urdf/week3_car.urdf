@@ -1,0 +1,68 @@
+<?xml version="1.0"?>
+<robot name="week3_car">
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="2.0" />
+      <inertia ixx="0.018" ixy="0" ixz="0" iyy="0.035" iyz="0" izz="0.045" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><box size="0.42 0.30 0.12" /></geometry>
+      <material name="body_blue"><color rgba="0.18 0.35 0.75 1" /></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><box size="0.42 0.30 0.12" /></geometry>
+    </collision>
+  </link>
+
+  <link name="left_front_wheel">
+    <inertial><mass value="0.15" /><inertia ixx="0.00018" ixy="0" ixz="0" iyy="0.00030" iyz="0" izz="0.00018" /></inertial>
+    <visual><origin xyz="0 0 0" rpy="1.57079632679 0 0" /><geometry><cylinder radius="0.06" length="0.04" /></geometry><material name="wheel_dark"><color rgba="0.12 0.12 0.12 1" /></material></visual>
+    <collision><origin xyz="0 0 0" rpy="1.57079632679 0 0" /><geometry><cylinder radius="0.06" length="0.04" /></geometry></collision>
+  </link>
+  <link name="right_front_wheel">
+    <inertial><mass value="0.15" /><inertia ixx="0.00018" ixy="0" ixz="0" iyy="0.00030" iyz="0" izz="0.00018" /></inertial>
+    <visual><origin xyz="0 0 0" rpy="1.57079632679 0 0" /><geometry><cylinder radius="0.06" length="0.04" /></geometry><material name="wheel_dark" /></visual>
+    <collision><origin xyz="0 0 0" rpy="1.57079632679 0 0" /><geometry><cylinder radius="0.06" length="0.04" /></geometry></collision>
+  </link>
+  <link name="left_rear_wheel">
+    <inertial><mass value="0.15" /><inertia ixx="0.00018" ixy="0" ixz="0" iyy="0.00030" iyz="0" izz="0.00018" /></inertial>
+    <visual><origin xyz="0 0 0" rpy="1.57079632679 0 0" /><geometry><cylinder radius="0.06" length="0.04" /></geometry><material name="wheel_dark" /></visual>
+    <collision><origin xyz="0 0 0" rpy="1.57079632679 0 0" /><geometry><cylinder radius="0.06" length="0.04" /></geometry></collision>
+  </link>
+  <link name="right_rear_wheel">
+    <inertial><mass value="0.15" /><inertia ixx="0.00018" ixy="0" ixz="0" iyy="0.00030" iyz="0" izz="0.00018" /></inertial>
+    <visual><origin xyz="0 0 0" rpy="1.57079632679 0 0" /><geometry><cylinder radius="0.06" length="0.04" /></geometry><material name="wheel_dark" /></visual>
+    <collision><origin xyz="0 0 0" rpy="1.57079632679 0 0" /><geometry><cylinder radius="0.06" length="0.04" /></geometry></collision>
+  </link>
+
+  <joint name="left_front_wheel_joint" type="continuous"><parent link="base_link" /><child link="left_front_wheel" /><origin xyz="0.16 0.17 -0.06" rpy="0 0 0" /><axis xyz="0 1 0" /><limit effort="5" velocity="30" /></joint>
+  <joint name="right_front_wheel_joint" type="continuous"><parent link="base_link" /><child link="right_front_wheel" /><origin xyz="0.16 -0.17 -0.06" rpy="0 0 0" /><axis xyz="0 1 0" /><limit effort="5" velocity="30" /></joint>
+  <joint name="left_rear_wheel_joint" type="continuous"><parent link="base_link" /><child link="left_rear_wheel" /><origin xyz="-0.16 0.17 -0.06" rpy="0 0 0" /><axis xyz="0 1 0" /><limit effort="5" velocity="30" /></joint>
+  <joint name="right_rear_wheel_joint" type="continuous"><parent link="base_link" /><child link="right_rear_wheel" /><origin xyz="-0.16 -0.17 -0.06" rpy="0 0 0" /><axis xyz="0 1 0" /><limit effort="5" velocity="30" /></joint>
+
+  <gazebo reference="left_front_wheel"><mu1>1.0</mu1><mu2>1.0</mu2></gazebo>
+  <gazebo reference="right_front_wheel"><mu1>1.0</mu1><mu2>1.0</mu2></gazebo>
+  <gazebo reference="left_rear_wheel"><mu1>1.0</mu1><mu2>1.0</mu2></gazebo>
+  <gazebo reference="right_rear_wheel"><mu1>1.0</mu1><mu2>1.0</mu2></gazebo>
+
+  <gazebo>
+    <plugin name="skid_steer_drive_controller" filename="libgazebo_ros_skid_steer_drive.so">
+      <updateRate>50.0</updateRate>
+      <leftFrontJoint>left_front_wheel_joint</leftFrontJoint>
+      <rightFrontJoint>right_front_wheel_joint</rightFrontJoint>
+      <leftRearJoint>left_rear_wheel_joint</leftRearJoint>
+      <rightRearJoint>right_rear_wheel_joint</rightRearJoint>
+      <wheelSeparation>0.34</wheelSeparation>
+      <wheelDiameter>0.12</wheelDiameter>
+      <torque>5.0</torque>
+      <commandTopic>/cmd_vel</commandTopic>
+      <odometryTopic>/odom</odometryTopic>
+      <odometryFrame>odom</odometryFrame>
+      <robotBaseFrame>base_link</robotBaseFrame>
+      <broadcastTF>true</broadcastTF>
+    </plugin>
+  </gazebo>
+</robot>
