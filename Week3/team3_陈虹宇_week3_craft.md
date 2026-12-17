@@ -1,4 +1,4 @@
-**GitHub 仓库地址：** [BIUH-Internship-Group3](https://github.com/hongyuchen039-oss/BIUH-Internship-Group3)
+**GitHub 仓库地址：** [BIUH-Internship-Group3](https://github.com/hongyuchen039-oss/---3-2025020037)
 
 # Week3 实验报告
 
@@ -10,6 +10,7 @@
 | 实验日期 | 2026 年 12 月 13—14 日 |
 | 实验环境 | Ubuntu 20.04.6 LTS / ROS 1 Noetic |
 | 实验主题 | ROS Service、TF 坐标变换、RViz 可视化与 Gazebo 四轮小车仿真 |
+| 报告版本 | craft（原始实验记录与录包复核修订） |
 
 ---
 
@@ -24,7 +25,7 @@
 3. 在 RViz 中加载 TF 显示，以 `odom` 为 Fixed Frame 观察车体和传感器坐标系。
 4. 使用 Gazebo Classic 创建四轮小车模型，接入键盘控制插件，观察 `/cmd_vel`、`/odom` 和 `/clock` 等话题，并完成 ROSbag 录制与 RViz 回放。
 
-本周实验不是一次性完成的。实际操作中，我先后遇到过 ROS Master 未启动、Catkin 脚本安装配置遗漏、RViz Fixed Frame 不匹配、Gazebo 世界文件路径错误以及 Gazebo 进程端口冲突等问题。处理时没有直接重装环境，而是先检查终端输出、节点列表、话题列表和日志，再逐项调整配置并重新运行。报告保留这些实际排查过程，同时以最终成功运行的结果作为本周成果。
+本周实验不是一次性完成的。实际操作中，我先后遇到过 ROS Master 未启动、Catkin 脚本安装配置遗漏、RViz Fixed Frame 不匹配、Gazebo 世界文件路径错误以及 Gazebo 进程端口冲突等问题。处理时没有直接重装环境，而是先检查终端输出、节点列表、话题列表和日志，再逐项调整配置并重新运行。报告保留这些实际排查过程，并区分已经观察到的结果、原始录包复核发现的问题和仍需重新验证的内容。
 
 ### 1.2 实验环境
 
@@ -50,7 +51,9 @@ rosversion -d
 rospack find beginner_tutorials
 ```
 
-终端确认 ROS 发行版为 `noetic`，并能定位到 `beginner_tutorials` 功能包。
+终端确认 ROS 发行版为 `noetic`，并能定位到 `beginner_tutorials` 功能包。以上是 12 月 13—14 日实际使用的工作空间。仓库中的 Week2 与 Week3 均包含名为 `beginner_tutorials` 的包，不能直接同时放入同一个 Catkin 工作空间。为避免同名包冲突，从 GitHub 重新构建时请按 [Week3 独立工作空间复现指南](README.md) 操作。
+
+**材料来源：** 报告中的 31 张截图及 `bags/week3_car_run.bag` 为原实验记录和原始录包；仓库中的 Python 脚本、URDF、Launch 和 Catkin 配置为依据报告与截图整理重建的提交副本，静态语法及 XML 检查通过，但尚未在 Ubuntu/ROS Noetic/Gazebo 中重新运行验证。`frames.pdf` 是 TF 树截图导出的展示件，不是从虚拟机直接导出的原始 PDF。详见 [材料来源与录包校验说明](SUBMISSION_STATUS.md)。
 
 ![ROS 环境与工具检查](images/00_ros_environment_tool_check.webp)
 
@@ -163,24 +166,24 @@ rosservice call /add_two_ints "{a: 100, b: 200}"
 
 1. 订阅 `/turtle1/pose`，接收小乌龟位姿。
 2. 记录第一帧位置，作为 `odom` 坐标系下的初始原点。
-3. 将后续位置转换为相对初始位置的平移量。
+3. 按 `x = msg.x - initial_pose[0]`、`y = msg.y - initial_pose[1]` 将后续位置转换为相对第一帧的平移量；Z 为 0。
 4. 将偏航角 `theta` 转换为四元数。
 5. 使用当前 ROS 时间戳发布 `odom → base_link`。
 
 ![动态 TF 程序](images/05_pose_to_tf_script.webp)
 
-*图 6　`pose_to_tf.py` 订阅 Turtlesim 位姿，并发布车体动态 TF。*
+*图 6　实验阶段的 `pose_to_tf.py`。仓库整理版采用第一帧 X、Y 为平移原点，旧运行读数见 §3.3。*
 
 ### 3.2 发布传感器静态 TF
 
 在 `scripts/static_sensor_tf.py` 中使用 `tf2_ros.StaticTransformBroadcaster` 发布传感器相对车体的安装变换。实际配置如下：
 
-| 父坐标系 | 子坐标系 | 平移 X (m) | 平移 Y (m) | 平移 Z (m) |
-| --- | --- | ---: | ---: | ---: |
-| `base_link` | `laser` | 0.15 | 0.00 | 0.20 |
-| `base_link` | `imu_link` | 0.00 | 0.00 | 0.10 |
-| `base_link` | `camera_link` | 0.20 | 0.00 | 0.30 |
-| `camera_link` | `camera_optical_frame` | 0.00 | 0.00 | 0.00 |
+| 父坐标系 | 子坐标系 | 平移 X (m) | 平移 Y (m) | 平移 Z (m) | 旋转 RPY (rad) |
+| --- | --- | ---: | ---: | ---: | --- |
+| `base_link` | `laser` | 0.15 | 0.00 | 0.20 | `(0, 0, 0)` |
+| `base_link` | `imu_link` | 0.00 | 0.00 | 0.10 | `(0, 0, 0)` |
+| `base_link` | `camera_link` | 0.20 | 0.00 | 0.30 | `(0, 0, 0)` |
+| `camera_link` | `camera_optical_frame` | 0.00 | 0.00 | 0.00 | `(-π/2, 0, -π/2)` |
 
 相机光学坐标系按照 REP 103 设置旋转关系。光学坐标系的轴向约定为：X 轴向右、Y 轴向下、Z 轴向前。相机安装坐标系 `camera_link` 与车体保持固定安装关系，`camera_optical_frame` 则用于表达相机光学坐标轴方向。
 
@@ -200,19 +203,47 @@ rosservice call /add_two_ints "{a: 100, b: 200}"
 rosrun tf tf_echo odom base_link
 ```
 
-在前期动态 TF 测试中，初始读数显示小乌龟位姿约为 `[5.544, 5.544, 0.000]`。通过 Turtlesim 的绝对位姿服务将小乌龟移动至 `(6.0, 6.0)`、偏航角设为 `0.5 rad` 后，`tf_echo` 读到平移 `[6.000, 6.000, 0.000]`，偏航角约为 `28.648°`。
+在前期动态 TF 测试中，图 9 的初始平移读数约为 `[5.544, 5.544, 0.000]`。将小乌龟移动至 `(6.0, 6.0)`、偏航角设为 `0.5 rad` 后，图 10 记录的平移约为 `[6.000, 6.000, 0.000]`，偏航角约为 `28.648°`。这两张旧截图反映的是早期直接使用 Turtlesim 绝对 X、Y 的发布方式，不能作为仓库当前相对坐标脚本的运行证明。
+
+按当前 [pose_to_tf.py](scripts/pose_to_tf.py) 的实现，若第一帧仍为 `(5.544, 5.544)`，计算结果应为：
+
+| 位置 | Turtlesim X、Y | 早期截图的 TF 平移 | 当前脚本的预期 TF 平移 |
+| --- | --- | --- | --- |
+| 初始 | `(5.544, 5.544)` | `[5.544, 5.544, 0]` | `[0, 0, 0]` |
+| 移动后 | `(6.000, 6.000)` | `[6.000, 6.000, 0]` | `[0.456, 0.456, 0]` |
+
+当前脚本只减去初始平移，不减去初始偏航角；移动后的偏航角预期仍为 `0.5 rad`（约 `28.648°`）。右列是依据代码和旧截图坐标推算的预期值，并非重新运行后得到的实测读数。
 
 ![动态 TF 初始位姿读数](images/08_tf_echo_initial_pose.webp)
 
-*图 9　使用 `tf_echo` 读取 `odom` 到 `base_link` 的位姿。*
+*图 9　早期绝对坐标版本的初始 `tf_echo` 读数（原始截图）。*
 
 ![小乌龟移动后的 TF 读数](images/09_tf_echo_after_turtle_move.webp)
 
-*图 10　小乌龟改变位置和方向后，TF 读数随之变化。*
+*图 10　早期绝对坐标版本的小乌龟移动后读数（原始截图）。*
+
+复现当前版本时，应先启动动态 TF 节点，等待第一帧位姿被记录，再调用：
+
+```bash
+rosservice call /turtle1/teleport_absolute "{x: 6.0, y: 6.0, theta: 0.5}"
+```
+
+在独立终端用以下命令逐项核对（每条命令持续输出，结束后再执行下一条）：
+
+```bash
+rosrun tf tf_echo odom base_link
+rosrun tf tf_echo odom camera_optical_frame
+rosrun tf tf_echo base_link camera_link
+rosrun tf tf_echo base_link laser
+rosrun tf tf_echo base_link imu_link
+rosrun tf tf_echo camera_link camera_optical_frame
+```
+
+相机的变换路径为 `odom → base_link → camera_link → camera_optical_frame`。车体移动或转向时，`odom → base_link` 及 `odom → camera_optical_frame` 的位姿随之变化；相机和其他传感器相对其直接父坐标系的安装变换保持不变。按当前配置，上述移动后相机安装点相对 `odom` 的预期坐标约为 `[0.632, 0.552, 0.300]`（因为相机 0.20 m 的前向偏移也随车体偏航角旋转），光学坐标系与相机安装坐标系的原点重合但方向不同。该值同样为计算预期，尚需通过当前版本的 `tf_echo` 实测验证。
 
 ### 3.4 生成 TF 树
 
-使用 `view_frames.py` 检查坐标树连接关系，并生成 `frames.pdf`。生成的 TF 树显示：
+实验阶段使用 `view_frames.py` 检查坐标树连接关系，并保存 TF 树截图。树结构如下：
 
 ```text
 odom
@@ -227,7 +258,9 @@ odom
 
 ![view_frames 生成的 TF 树](images/10_view_frames_tree.webp)
 
-*图 11　`view_frames.py` 生成的 TF 树结构，显示 odom、base_link 与传感器坐标系之间的连接关系。*
+*图 11　实验阶段的 `view_frames.py` 结果，显示 odom、base_link 与传感器坐标系之间的连接关系。*
+
+本次仓库中的 [frames.pdf](frames.pdf) 是将该截图导出的展示 PDF。完整复现后应运行 `rosrun tf2_tools view_frames.py`，核对每个子坐标系只有一个父坐标系，再以实际生成的 `frames.pdf` 替换展示件。
 
 ---
 
@@ -248,6 +281,8 @@ rosrun rviz rviz
 *图 12　RViz 以 `odom` 为 Fixed Frame，显示车体及传感器 TF 坐标轴。*
 
 在观察过程中，我也尝试将 Fixed Frame 切换为 `base_link`。两种设置的区别在于观察数据所采用的公共参考系不同：以 `odom` 为基准时，可以观察车体相对里程计坐标系的运动；以 `base_link` 为基准时，则以车体本身作为观察基准。传感器相对 `base_link` 的安装变换由静态 TF 发布，因此切换 Fixed Frame 不会改变相机相对车体的实际安装位姿，只会改变 RViz 中数据的表达基准。
+
+按任务书复现时，还应添加 `Axes` 显示项，将其 `Reference Frame` 设置为 `camera_link`，保持同一棵 Turtlesim TF 树，分别以 `odom` 和 `base_link` 为 Fixed Frame 截图。现有图 12 记录了任务 3 的 `odom` 显示；图 26 的 `base_link` 参考系截图属于 Gazebo 里程计阶段（见 §5.9），不能替代任务 3 同场景的两张对比图。任务 3 的 `Axes` 与 `base_link` 对比截图仍需补录验证。
 
 ---
 
@@ -369,7 +404,7 @@ source ~/catkin_ws/devel/setup.bash
 rosrun teleop_twist_keyboard teleop_twist_keyboard.py
 ```
 
-键盘控制节点读取按键并发布 `geometry_msgs/Twist` 速度指令。通过键盘控制小车前进、转向和停止，并在 Gazebo 窗口中观察小车的实际运动。
+键盘控制节点读取按键并发布 `geometry_msgs/Twist` 速度指令。通过键盘发布直行、转向和停车指令，并在 Gazebo 窗口中观察小车运动。初步实验确认了指令发布和模型运动，但仅凭画面及 `/cmd_vel` 不能确认运动方向符合指令；对原始录包的方向核对见 §5.6。
 
 使用以下命令查看控制指令：
 
@@ -377,7 +412,7 @@ rosrun teleop_twist_keyboard teleop_twist_keyboard.py
 rostopic echo /cmd_vel
 ```
 
-转向测试中，`linear.x` 为 `0.0`，`angular.z` 分别出现 `+1.0` 和 `-1.0`，对应两个相反方向的原地转向指令。
+转向测试中，`linear.x` 为 `0.0`，`angular.z` 分别出现 `+1.0` 和 `-1.0`，对应两个相反方向的原地转向指令；这里的正负号描述输入，不代表车辆实际转向已正确。
 
 ![Gazebo 小车与键盘控制](images/19_gazebo_vehicle_keyboard_control.webp)
 
@@ -402,7 +437,7 @@ rostopic echo -n 3 /odom
 - `pose` 记录小车的位置和姿态；
 - `twist` 记录线速度和角速度。
 
-运动过程中，`/odom` 的位置数据发生变化。转向过程中能够读到非零的 `angular.z`，停车后速度接近零。例如一次停止后的采样中：
+运动过程中，`/odom` 的位置数据发生变化。转向过程中能够读到非零的 `angular.z`，停车后速度接近零。注意 `pose` 的参考系为 `odom`，`twist` 的参考系为 `child_frame_id`（此处为 `base_link`），因此需要把控制指令与车体坐标系中的里程计速度对齐后才能判断方向。例如一次停止后的采样中：
 
 ```text
 linear.x  ≈ 0.000042 m/s
@@ -417,9 +452,18 @@ angular.z ≈ 0.00000034 rad/s
 
 *图 20　小车停止后，`linear.x` 与 `angular.z` 均接近零。*
 
+**原始录包复核：运动方向存在不一致。** 对 [week3_car_run.bag](bags/week3_car_run.bag) 中的控制指令与里程计按仿真时间对齐，选取稳定直行片段（仿真时钟 909–911 秒；不是录制后的第 909–911 秒）：
+
+| 话题与字段 | 样本数 | 实测值 |
+| --- | ---: | --- |
+| `/cmd_vel`：`linear.x` | 66 | `+0.50 m/s` |
+| `/odom`：`twist.twist.linear.x` | 100 | 约 `−0.50 m/s` |
+
+同期位姿变化也指向车体后方；稳定转向片段的里程计角速度符号同样与控制指令相反。因此，本次数据能够证明键盘控制、模型运动、里程计发布和停车链路已运行，但不能得出正向直行和转向方向正确的结论。具体原因尚未通过独立的仿真试验定位，可能涉及车轮关节轴向、车体前向约定、四轮驱动插件关节配置或里程计速度表达。应先分别测试纯正向直行、正角速度转向和负角速度转向，核对实际位姿与 `/odom` 符号，排除配置问题后重新录包。现有 bag 及截图保留原始数据，不修改为预期值。测试命令见 [复现指南](README.md)。
+
 ### 5.7 检查运动相关话题并录制 ROSbag
 
-确认小车能够响应键盘指令后，我先重新加载 ROS Noetic 和 Catkin 工作空间环境，再检查本次仿真涉及的话题：
+确认仿真中存在控制指令和里程计数据后，我先重新加载 ROS Noetic 和 Catkin 工作空间环境，再检查本次仿真涉及的话题：
 
 ```bash
 source /opt/ros/noetic/setup.bash
@@ -442,7 +486,7 @@ rostopic list | grep -E '^/(cmd_vel|odom|tf|tf_static|clock)$'
 
 ![ROS 运动相关话题检查](images/23_ros_topics_before_record.webp)
 
-*图 24　录制前检查 `/clock`、`/cmd_vel`、`/odom`、`/tf` 和 `/tf_static`。*
+*图 21　录制前检查 `/clock`、`/cmd_vel`、`/odom`、`/tf` 和 `/tf_static`。*
 
 随后创建专门保存录包的目录：
 
@@ -462,11 +506,11 @@ rosbag record -O week3_car_run.bag \
   /tf_static
 ```
 
-输入命令时，终端出现 `>` 续行提示。这是因为命令行末尾使用了反斜杠 `\`，Shell 正在等待下一行参数，并不是程序卡住。输入最后一个话题后，终端显示正在订阅各话题，并开始写入 `week3_car_run.bag`。录制过程中，我通过键盘让小车完成直行、转向和停止等动作，随后按 `Ctrl+C` 结束录制。
+输入命令时，终端出现 `>` 续行提示。这是因为命令行末尾使用了反斜杠 `\`，Shell 正在等待下一行参数，并不是程序卡住。输入最后一个话题后，终端显示正在订阅各话题，并开始写入 `week3_car_run.bag`。录制过程中，我通过键盘发布直行、转向和停止等指令，随后按 `Ctrl+C` 结束录制。实际运动方向的偏差已在 §5.6 说明。
 
 ![ROSbag 开始录制](images/24_rosbag_record_start.webp)
 
-*图 25　终端显示 rosbag 已订阅五个话题，并开始录制 `week3_car_run.bag`。*
+*图 22　终端显示 rosbag 已订阅五个话题，并开始录制 `week3_car_run.bag`。*
 
 ### 5.8 使用 rosbag info 核对录制结果
 
@@ -481,19 +525,19 @@ rosbag info week3_car_run.bag
 | 检查项目 | 结果 |
 | --- | ---: |
 | 文件名 | `week3_car_run.bag` |
-| 录制时长 | 97 秒 |
-| 文件大小 | 10.6 MB |
+| 录制时长 | `rosbag info` 显示 97 秒；消息时间戳跨度约 97.8 秒 |
+| 文件大小 | 11,101,267 bytes（约 10.6 MB） |
 | 消息总数 | 108,659 |
 | `/clock` | 97,804 条 |
 | `/cmd_vel` | 1,073 条 |
 | `/odom` | 4,891 条 |
 | `/tf` | 4,891 条 |
 
-其中四个有数据的话题的消息数相加为 108,659，与 `rosbag info` 显示的消息总数一致。 本次提交包已将对应的原始二进制录包文件一并放入 `bags/week3_car_run.bag`，可在 ROS Noetic 环境中使用 `rosbag info bags/week3_car_run.bag` 检查，并通过 `rosbag play --clock bags/week3_car_run.bag` 回放。录制命令中也包含了 `/tf_static`，但最终 `rosbag info` 的话题统计没有列出该话题的消息项，因此报告只将实际显示出消息数量的话题作为录制结果进行统计，不把 `/tf_static` 写成已录得有效消息。
+四个话题的消息数相加为 108,659，与 `rosbag info` 显示的消息总数一致。本次提交了 [原始二进制录包](bags/week3_car_run.bag)，可在 ROS Noetic 环境的 `Week3/` 目录中执行 `rosbag info bags/week3_car_run.bag` 核对。原始录包中 `/tf` 发布的是 `odom → base_link`，没有录得 `/tf_static` 消息。任务书要求在车模发布静态 TF 时将其一并录入；当前录包仅能支持车体运动与轨迹回放，不包含完整传感器坐标树。若后续增加车模静态传感器 TF，应同时录制 `/tf_static` 并重新核验消息统计。
 
 ![ROSbag 信息检查](images/25_rosbag_info_summary.webp)
 
-*图 26　使用 `rosbag info` 核对录包时长、文件大小、消息总数和各话题消息数量。*
+*图 23　使用 `rosbag info` 核对录包时长、文件大小、消息总数和各话题消息数量。*
 
 ### 5.9 关闭仿真后在 RViz 中回放
 
@@ -513,7 +557,7 @@ true
 
 ![设置 use_sim_time](images/26_use_sim_time_true.webp)
 
-*图 27　将 `/use_sim_time` 设置为 `true`，并通过 `rosparam get` 确认参数值。*
+*图 24　将 `/use_sim_time` 设置为 `true`，并通过 `rosparam get` 确认参数值。*
 
 确认参数值后，我停止 Gazebo 仿真和键盘控制操作，并保留 ROS Master，随后启动 RViz：
 
@@ -536,30 +580,38 @@ rosrun rviz rviz
 
 ![RViz 中以 odom 为参考的里程计显示](images/27_rviz_odometry_odom_keep100.webp)
 
-*图 28　实时仿真阶段以 `odom` 为 Fixed Frame，添加 TF 与 Odometry 显示。*
+*图 25　实时仿真阶段以 `odom` 为 Fixed Frame，添加 TF 与 Odometry 显示。*
 
 ![RViz 中以 base_link 为参考的显示](images/28_rviz_fixed_frame_base_link.webp)
 
-*图 29　切换到 `base_link` 作为 Fixed Frame，检查车体参考系下的显示。*
+*图 26　切换到 `base_link` 作为 Fixed Frame，检查车体参考系下的显示。*
 
-最后使用带仿真时钟选项的命令回放录制文件：
+实验时使用了以下带仿真时钟选项的命令回放录制文件：
 
 ```bash
 cd ~/catkin_ws/week3_rosbag
 rosbag play --clock week3_car_run.bag
 ```
 
-回放终端出现 `[RUNNING] Bag Time` 和 `Duration` 信息，RViz 中的 TF 与 Odometry 显示随回放时间更新。由此可以在不重新运行 Gazebo 物理仿真的情况下，读取录制文件中的历史位姿数据。
+回放终端出现 `[RUNNING] Bag Time` 和 `Duration` 信息，RViz 中的 TF 与 Odometry 显示随回放时间更新。该截图保留的是当时的回放流程。由于原始 bag 本身已有 `/clock` 消息，完整回放又启用 `--clock` 时会同时重放记录的 `/clock` 与生成的回放时钟。
+
+从仓库复现 **仅车体轨迹** 时，先停止 Gazebo、键盘控制和其他 TF 发布节点，保留 ROS Master；设 `/use_sim_time=true`，按上述设置启动 RViz，然后在 `Week3/` 下运行：
+
+```bash
+rosbag play --clock --pause bags/week3_car_run.bag --topics /odom /tf
+```
+
+按空格开始回放。这一命令仅播放 `/odom`、`/tf`，由 `--clock` 生成回放时钟，避免也重放原始 `/clock` 或向驱动节点发送旧控制指令；不需要重新运行 Gazebo 物理仿真。当前录包不包含完整传感器静态 TF，因此这里验证的是车体轨迹，不是整个传感器坐标树。
 
 ![RViz 中的 ROSbag 回放](images/29_rviz_rosbag_playback_keep100.webp)
 
-*图 30　使用 `rosbag play --clock` 回放录制数据，RViz 的 Fixed Frame 为 `odom`，Odometry 状态为 `OK`。*
+*图 27　使用 `rosbag play --clock` 回放录制数据，RViz 的 Fixed Frame 为 `odom`，Odometry 状态为 `OK`。*
 
 在调整历史位姿显示时，我还尝试将 `Keep` 从较小值提高到 `5000`。数值提高后，RViz 保留了更多历史箭头，但不同时间点的箭头叠加较多，画面会变得拥挤。这个调整让我确认 `Keep` 控制的是历史位姿保留数量；最终以能够看出历史数据累积为准，没有继续追求画面上的细节美化。
 
 ![RViz 增加历史位姿保留数量](images/30_rviz_rosbag_playback_keep5000.webp)
 
-*图 31　将 Odometry 的 `Keep` 调整为 `5000` 后，RViz 保留了更多历史位姿，箭头重叠也更加明显。*
+*图 28　将 Odometry 的 `Keep` 调整为 `5000` 后，RViz 保留了更多历史位姿，箭头重叠也更加明显。*
 
 ### 5.10 录制话题与仿真时钟的作用
 
@@ -568,11 +620,11 @@ rosbag play --clock week3_car_run.bag
 | 话题 | 消息类型 | 保存的信息 |
 | --- | --- | --- |
 | `/cmd_vel` | `geometry_msgs/Twist` | 键盘控制发布的线速度和角速度指令 |
-| `/odom` | `nav_msgs/Odometry` | 小车在 `odom` 参考系下的位置、姿态及速度信息 |
+| `/odom` | `nav_msgs/Odometry` | `odom` 参考系下的位姿；`base_link` 参考系下的速度 |
 | `/tf` | `tf2_msgs/TFMessage` | 坐标系之间随时间变化的变换关系 |
 | `/clock` | `rosgraph_msgs/Clock` | Gazebo 仿真运行时使用的模拟时间 |
 
-录制时，Gazebo 发布 `/clock`。回放时，`rosbag play --clock` 从 bag 文件中重新发布仿真时钟；当 `/use_sim_time` 为 `true` 时，ROS 节点和 RViz 使用 `/clock` 作为 ROS 时间来源，而不是直接使用电脑的系统时间。这样，历史 `/odom` 与 `/tf` 数据就能按照录制时的时间戳在 RViz 中同步显示。
+录制时 Gazebo 发布 `/clock`，由 rosbag 保存原始仿真时钟消息。回放时，`rosbag play --clock` 根据 bag 的消息时间轴生成 `/clock`；若不限话题，录包中的原始 `/clock` 也会被重放。设置 `/use_sim_time=true` 后，ROS 节点与 RViz 使用 `/clock` 作为 ROS 时间来源。采用 §5.9 的限定话题命令，可在仅回放 `/odom` 和 `/tf` 时使用单一的回放时钟，使历史位姿按录制时间轴显示。
 
 ---
 
@@ -714,15 +766,15 @@ roslaunch beginner_tutorials spawn_week3_car.launch
 
 ![Gazebo 端口冲突日志](images/16_gazebo_port_conflict_log.webp)
 
-*图 21　首次 Gazebo 启动时的服务端异常日志。*
+*图 29　首次 Gazebo 启动时的服务端异常日志。*
 
 ![清理 Gazebo 残留进程](images/17_gazebo_process_cleanup.webp)
 
-*图 22　结束旧 Gazebo 进程并检查残留进程。*
+*图 30　结束旧 Gazebo 进程并检查残留进程。*
 
 ![重新启动 Gazebo 成功](images/18_gazebo_relaunch_success.webp)
 
-*图 23　清理后重新启动，Gazebo 插件初始化并成功生成小车。*
+*图 31　清理后重新启动，Gazebo 插件初始化并成功生成小车。*
 
 ### 6.7 四轮驱动插件的协方差参数警告
 
@@ -736,7 +788,7 @@ missing <covariance_yaw>, defaults to 0.010000
 
 该信息属于插件参数警告，插件为缺少的协方差参数采用默认值。日志随后显示 `Starting GazeboRosSkidSteerDrive Plugin`，小车成功生成，键盘控制和 `/odom` 数据均能够运行。
 
-因此，本次保留了该警告记录，并以插件成功启动及实际运动数据作为运行结果依据。
+因此，本次保留了该警告记录，并以插件启动及实际运动数据作为链路运行的依据。协方差参数警告不等于已经定位了 §5.6 的运动方向偏差。
 
 ### 6.8 RViz 回放时没有显示预期的里程计数据
 
@@ -752,6 +804,12 @@ missing <covariance_yaw>, defaults to 0.010000
 
 **解决过程：** 我分别尝试了 `Keep = 100` 和 `Keep = 5000`。较小数值下显示相对简洁，但历史位姿较少；较大数值下能够保留更多历史数据，但箭头重叠明显。最终保留了能证明历史位姿持续累积的显示结果，并将这一现象记录在报告中。
 
+### 6.10 小车指令与里程计速度符号不一致（录包复核发现）
+
+**现象：** 原始数据在稳定直行和转向片段中出现控制输入与实际里程计速度符号相反的情况，见 §5.6。
+
+**下一步排查：** 在独立仿真中分别测试三种单一速度指令，检查 URDF 中四个关节的 `axis`、车体坐标轴及插件的左右轮关节映射，同时对照 Gazebo 位姿、`/odom` 速度和 TF。现阶段尚未确认具体原因，也没有重录修正后的 bag；不能将此问题写成已经解决。
+
 ---
 
 ## 7. 总结与心得
@@ -763,8 +821,8 @@ missing <covariance_yaw>, defaults to 0.010000
 3. **TF 坐标变换：** 理解动态 TF 与静态 TF 的区别，能够通过父子坐标系组织车体、雷达、IMU 和相机的空间关系。
 4. **RViz：** 能够设置 Fixed Frame 并使用 TF 显示检查坐标系连接。
 5. **URDF 与 Gazebo：** 完成四轮车模型结构定义、驱动插件配置和 Launch 启动。
-6. **运动控制与里程计：** 使用键盘发布速度指令，并通过 `/cmd_vel` 和 `/odom` 观察控制输入与运动状态。
-7. **ROSbag 录制与回放：** 录制 `/clock`、`/cmd_vel`、`/odom` 和 `/tf` 等话题，使用 `rosbag info` 核对数据，再通过 `rosbag play --clock` 在 RViz 中回放历史位姿。
+6. **运动控制与里程计：** 使用键盘发布速度指令，通过 `/cmd_vel` 与 `/odom` 对照控制输入与运动状态；原始录包复核发现方向符号不一致，说明仅看到小车运动不足以验证控制方向。
+7. **ROSbag 录制与回放：** 录制 `/clock`、`/cmd_vel`、`/odom` 和 `/tf` 四个有效话题，使用 `rosbag info` 核对统计，再通过 `rosbag play --clock` 在 RViz 中回放车体历史位姿。
 
 ### 7.2 调试过程中的收获
 
@@ -774,36 +832,40 @@ missing <covariance_yaw>, defaults to 0.010000
 
 ### 7.3 与后续小车建图和定位的联系
 
-本周建立的 `odom`、`base_link`、`laser`、`imu_link` 和相机坐标系，为后续接入真实传感器、检查传感器安装外参、理解机器人运动位姿以及开展定位与建图实验提供了基础。Gazebo 四轮车也将后续的速度控制、里程计和车体模型从单独的 ROS 节点练习推进到完整仿真场景。
+本周建立的 `odom`、`base_link`、`laser`、`imu_link` 和相机坐标系，为后续接入真实传感器、检查传感器安装外参、理解机器人运动位姿以及开展定位与建图实验提供了基础。Gazebo 四轮车也将后续的速度控制、里程计和车体模型从单独的 ROS 节点练习推进到完整仿真场景。后续应优先确认动态 TF 的相对原点和小车实际运动方向，补齐任务 3 同场景参考系对比及原始 TF 树 PDF，并按独立工作空间流程复现，避免将尚未通过验证的结果作为已完成验收的成果。
 
 ---
 
 ## 8. 成果索引
 
-| 实验内容 | 本周实际创建或生成的成果 |
+| 实验内容 | 仓库文件与说明 |
 | --- | --- |
-| ROS Service | `srv/AddTwoInts.srv` |
-| Service Python 节点 | `scripts/add_two_ints_server.py`、`scripts/add_two_ints_client.py` |
-| Catkin 配置 | 修改后的 `package.xml`、`CMakeLists.txt` |
-| 动态 TF | `scripts/pose_to_tf.py` |
-| 静态 TF | `scripts/static_sensor_tf.py` |
-| TF 树 | `frames.pdf` |
-| Gazebo 世界 | `worlds/week3.world` |
-| 四轮车模型 | `urdf/week3_car.urdf` |
-| Gazebo 启动文件 | `launch/spawn_week3_car.launch` |
-| ROSbag 录制文件 | `bags/week3_car_run.bag`（录制时保存在 `~/catkin_ws/week3_rosbag/`） |
-| RViz 回放 | `rosbag play --clock`，Fixed Frame 为 `odom`，Odometry Topic 为 `/odom` |
-| 实验截图 | `images/` |
+| ROS Service | [AddTwoInts.srv](srv/AddTwoInts.srv) |
+| Service Python 节点 | [服务端](scripts/add_two_ints_server.py)、[客户端](scripts/add_two_ints_client.py) |
+| Catkin 配置 | [package.xml](package.xml)、[CMakeLists.txt](CMakeLists.txt) |
+| 动态 TF | [pose_to_tf.py](scripts/pose_to_tf.py) |
+| 静态 TF | [static_sensor_tf.py](scripts/static_sensor_tf.py) |
+| TF 树 | [frames.pdf](frames.pdf)（截图导出的展示件） |
+| Gazebo 世界 | [week3.world](worlds/week3.world) |
+| 四轮车模型 | [week3_car.urdf](urdf/week3_car.urdf) |
+| Gazebo 启动文件 | [spawn_week3_car.launch](launch/spawn_week3_car.launch) |
+| ROSbag 录制文件 | [week3_car_run.bag](bags/week3_car_run.bag)（原始录包） |
+| RViz 回放 | §5.9–5.10；Fixed Frame 为 `odom`，Odometry Topic 为 `/odom` |
+| 实验截图 | [images/](images/)（31 张原始截图） |
+| 复现流程与材料来源 | [README.md](README.md)、[SUBMISSION_STATUS.md](SUBMISSION_STATUS.md) |
 
 ---
 
 ## 9. 提交目录与文件组织
 
-按照教师任务书，本周材料按以下结构整理：
-
 ```text
 Week3/
 ├── team3_陈虹宇_week3_craft.md
+├── README.md
+├── SUBMISSION_STATUS.md
+├── README_提交说明.txt
+├── package.xml
+├── CMakeLists.txt
 ├── frames.pdf
 ├── images/
 ├── srv/
@@ -820,10 +882,11 @@ Week3/
 ├── launch/
 │   └── spawn_week3_car.launch
 └── bags/
-    └── week3_car_run.bag
+    ├── week3_car_run.bag
+    └── README_录包数据说明.txt
 ```
 
-其中截图已放入 `images/` 并使用相对路径引用。服务定义、Python 脚本、TF 树 PDF、车模、世界文件、Launch 文件和 ROSbag 文件应一并放入相应目录，确保 GitHub 仓库中的 Week3 材料与本报告中的成果索引一致。
+截图使用相对路径引用，原始录包和截图保持不变。本次 craft 修订完善了报告中的实测结论与复现说明，未声称已重新完成 ROS/Gazebo 实机验证。
 
 ## 参考资料
 
