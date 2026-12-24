@@ -1,0 +1,10 @@
+{
+    "translation_x_m": 0.2,
+    "translation_y_m": 0.1,
+    "yaw_before_deg": 15,
+    "yaw_after_deg": 30,
+    "max_error_before_m": 5.467997294808154e-10,
+    "max_error_after_m": 6.09699569028752e-10,
+    "point_count_before": 7,
+    "point_count_after": 7
+}

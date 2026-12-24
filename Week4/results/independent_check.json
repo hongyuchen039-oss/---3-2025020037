@@ -1,0 +1,166 @@
+{
+    "experiment": "Week 4 Independent LiDAR Geometry Verification",
+    "beam_count": 7,
+    "installation": {
+        "parent_frame": "base_link",
+        "child_frame": "laser",
+        "translation_x_m": 0.2,
+        "translation_y_m": 0.1,
+        "yaw_deg": 15.0
+    },
+    "tolerances": {
+        "distance_m": 0.001,
+        "direction_deg": 0.001
+    },
+    "beam_results": [
+        {
+            "beam_id": 0,
+            "origin_error_m": 0.0,
+            "laser_projection_error_m": 0.0,
+            "transform_error_m": 4.690530284281105e-10,
+            "range_error_m": 3.544200488647675e-10,
+            "direction_error_deg": 8.801805506664095e-09,
+            "passed": true
+        },
+        {
+            "beam_id": 1,
+            "origin_error_m": 0.0,
+            "laser_projection_error_m": 1.9619649561785713e-10,
+            "transform_error_m": 5.467998808863402e-10,
+            "range_error_m": 1.759525858346933e-10,
+            "direction_error_deg": 1.8787346789395087e-08,
+            "passed": true
+        },
+        {
+            "beam_id": 2,
+            "origin_error_m": 0.0,
+            "laser_projection_error_m": 5.419782253291971e-10,
+            "transform_error_m": 4.913179492272297e-10,
+            "range_error_m": 7.441820493170326e-10,
+            "direction_error_deg": 1.7543186459079152e-08,
+            "passed": true
+        },
+        {
+            "beam_id": 3,
+            "origin_error_m": 0.0,
+            "laser_projection_error_m": 2.5381015622380254e-10,
+            "transform_error_m": 4.3152264283982643e-10,
+            "range_error_m": 2.5258417579721026e-10,
+            "direction_error_deg": 8.741380952415057e-09,
+            "passed": true
+        },
+        {
+            "beam_id": 4,
+            "origin_error_m": 0.0,
+            "laser_projection_error_m": 5.419782253291971e-10,
+            "transform_error_m": 4.6366794871748973e-10,
+            "range_error_m": 3.885185506646849e-10,
+            "direction_error_deg": 1.5223065474856412e-08,
+            "passed": true
+        },
+        {
+            "beam_id": 5,
+            "origin_error_m": 0.0,
+            "laser_projection_error_m": 1.9619649561785713e-10,
+            "transform_error_m": 1.9619664617404851e-10,
+            "range_error_m": 0.0,
+            "direction_error_deg": 0.0,
+            "passed": true
+        },
+        {
+            "beam_id": 6,
+            "origin_error_m": 0.0,
+            "laser_projection_error_m": 1.2246467991473532e-16,
+            "transform_error_m": 4.69053052694209e-10,
+            "range_error_m": 3.544200488647675e-10,
+            "direction_error_deg": 8.801805506664095e-09,
+            "passed": true
+        }
+    ],
+    "retest_results": [
+        {
+            "beam_id": 0,
+            "expected_displacement_m": 0.5221047688802063,
+            "observed_displacement_m": 0.5221047690660967,
+            "error_m": 1.85890414172718e-10,
+            "passed": true
+        },
+        {
+            "beam_id": 1,
+            "expected_displacement_m": 0.5405226309471352,
+            "observed_displacement_m": 0.5405226302021391,
+            "error_m": 7.449960648386877e-10,
+            "passed": true
+        },
+        {
+            "beam_id": 2,
+            "expected_displacement_m": 0.6028746577793922,
+            "observed_displacement_m": 0.6028746578593199,
+            "error_m": 7.992773110032658e-11,
+            "passed": true
+        },
+        {
+            "beam_id": 3,
+            "expected_displacement_m": 0.7383676451963157,
+            "observed_displacement_m": 0.7383676444690671,
+            "error_m": 7.272485946785423e-10,
+            "passed": true
+        },
+        {
+            "beam_id": 4,
+            "expected_displacement_m": 0.6028746577793922,
+            "observed_displacement_m": 0.6028746573455768,
+            "error_m": 4.3381542802478634e-10,
+            "passed": true
+        },
+        {
+            "beam_id": 5,
+            "expected_displacement_m": 0.5405226309471352,
+            "observed_displacement_m": 0.5405226310602385,
+            "error_m": 1.1310330449987305e-10,
+            "passed": true
+        },
+        {
+            "beam_id": 6,
+            "expected_displacement_m": 0.5221047688802063,
+            "observed_displacement_m": 0.5221047690660967,
+            "error_m": 1.85890414172718e-10,
+            "passed": true
+        }
+    ],
+    "checks": [
+        {
+            "check": "Beam count",
+            "passed": true,
+            "detail": "scan=7, laser=7, base=7"
+        },
+        {
+            "check": "Laser origin",
+            "passed": true,
+            "detail": "Expected (0.20, 0.10) m"
+        },
+        {
+            "check": "Laser projection",
+            "passed": true,
+            "detail": "Independent coordinate calculation"
+        },
+        {
+            "check": "Ray length",
+            "passed": true,
+            "detail": "Tolerance <= 0.001 m"
+        },
+        {
+            "check": "Ray direction",
+            "passed": true,
+            "detail": "Tolerance <= 0.001 degrees"
+        },
+        {
+            "check": "15-to-30 degree retest",
+            "passed": true,
+            "detail": "Displacement tolerance <= 0.001 m"
+        }
+    ],
+    "passed_checks": 6,
+    "total_checks": 6,
+    "overall_passed": true
+}

@@ -1,0 +1,39 @@
+{
+    "original": {
+        "valid_beam_ids": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+        ],
+        "rejected": []
+    },
+    "abnormal": {
+        "valid_beam_ids": [
+            0,
+            2,
+            4,
+            6
+        ],
+        "rejected": [
+            {
+                "beam_id": 1,
+                "range_m": null,
+                "reason": "Missing value"
+            },
+            {
+                "beam_id": 3,
+                "range_m": 3.5,
+                "reason": "Above maximum range"
+            },
+            {
+                "beam_id": 5,
+                "range_m": 0.05,
+                "reason": "Below minimum range"
+            }
+        ]
+    }
+}

@@ -1,0 +1,16 @@
+{
+    "frame_id": "laser",
+    "angle_min_deg": 0.0,
+    "angle_increment_deg": 15.0,
+    "range_min_m": 0.1,
+    "range_max_m": 3.0,
+    "ranges_m": [
+        2.0,
+        2.070552361,
+        2.309401077,
+        2.828427125,
+        2.309401077,
+        2.070552361,
+        2.0
+    ]
+}
