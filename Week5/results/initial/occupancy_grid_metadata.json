@@ -1,0 +1,22 @@
+{
+  "frame_id": "base_link",
+  "resolution_m": 0.1,
+  "width": 36,
+  "height": 35,
+  "initial_log_odds": 0.0,
+  "free_log_odds_increment": -0.4,
+  "occupied_log_odds_increment": 0.85,
+  "log_odds_clamp": [
+    -4.0,
+    4.0
+  ],
+  "probability_formula": "1 / (1 + exp(-log_odds))",
+  "probability_unknown": null,
+  "beam_count": 7,
+  "observed_cell_count": 182,
+  "unknown_cell_count": 1078,
+  "free_or_conflicted_observed_cell_count": 175,
+  "occupied_observed_cell_count": 7,
+  "same_cell_single_hit_test": "PASS",
+  "unknown_cell_preservation_test": "PASS"
+}

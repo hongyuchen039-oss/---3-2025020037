@@ -1,0 +1,18 @@
+{
+  "frame_id": "base_link",
+  "resolution_m": 0.1,
+  "origin_x_m": -0.9,
+  "origin_y_m": -0.4,
+  "width": 36,
+  "height": 35,
+  "array_layout": "grid[row_y, col_x]",
+  "x_axis": "column",
+  "y_axis": "row",
+  "margin_m": 0.5,
+  "coordinate_bounds_m": {
+    "min_x": -0.31763809,
+    "max_x": 2.131851653,
+    "min_y": 0.1,
+    "max_y": 2.549489743
+  }
+}

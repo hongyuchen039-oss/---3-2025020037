@@ -1,0 +1,36 @@
+{
+  "task": "Week 5 Task 3 - Additional Validation",
+  "metadata_validation": "PASS",
+  "actual_hit_position": {
+    "cell": [
+      10,
+      30
+    ],
+    "log_odds": 0.85,
+    "probability": 0.7005671424739729
+  },
+  "offset_position": {
+    "cell": [
+      10,
+      29
+    ],
+    "offset_cells": 1.0,
+    "offset_distance_m": 0.1,
+    "log_odds": -0.4,
+    "probability": 0.401312339887548
+  },
+  "unknown_cell": {
+    "cell": [
+      0,
+      0
+    ],
+    "observed": false,
+    "classification": "unknown"
+  },
+  "boundary_test": {
+    "test": "outside_map_coordinate",
+    "result": "REJECTED",
+    "status": "PASS"
+  },
+  "overall": "PASS"
+}

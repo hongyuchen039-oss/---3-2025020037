@@ -1,0 +1,8 @@
+{
+  "origin_maps_to_first_cell": true,
+  "last_cell_center_inside": true,
+  "exact_right_edge_outside": true,
+  "exact_top_edge_outside": true,
+  "negative_x_beam6_inside": true,
+  "negative_x_beam6_value_m": -0.31763809
+}

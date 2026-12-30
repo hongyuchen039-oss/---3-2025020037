@@ -1,0 +1,96 @@
+TASK 1: PASS
+input beams: 7; preserved IDs: [0, 1, 2, 3, 4, 5, 6]
+coordinate x range: -0.317638 .. 2.131852 m
+coordinate y range: 0.100000 .. 2.549490 m
+resolution: 0.10 m/cell
+origin: (-0.90, -0.40) m
+grid: width=36, height=35, array shape=(35, 36)
+boundary tests: {'origin_maps_to_first_cell': True, 'last_cell_center_inside': True, 'exact_right_edge_outside': True, 'exact_top_edge_outside': True, 'negative_x_beam6_inside': True, 'negative_x_beam6_value_m': -0.31763809}
+saved: results/initial/grid_spec.json, cell_pairs.csv, cell_pairs.json, boundary_tests.json
+TASK 2: PASS
+beams integrated: 7
+observed cells: 182
+unknown cells: 1078
+free/occupied increments: -0.40 / +0.85
+log-odds clamp: [-4.0, 4.0]
+same-cell hit test: PASS
+unknown-cell test: PASS
+saved: results/initial/occupancy_grid.npz, cell_update_log.csv, beam0_audit.csv, task2_summary.json
+saved: images/05_occupancy_grid.png
+============================================================
+WEEK 5 - TASK 3
+============================================================
+[PASS] Independent map reload
+[PASS] Grid dimensions and metadata
+[PASS] Occupancy and observed arrays
+
+[2] Occupancy scoring
+Hit probability: 0.700567
+Free probability: 0.057324
+
+[3] Repeated evidence
+Saturated log-odds: 4.0
+After inverse evidence: 3.6
+[PASS] Saturation
+[PASS] Inverse evidence
+
+[4] Resolution comparison
+Original: (35, 36) resolution = 0.1
+New: (70, 72) resolution = 0.05
+Original observed cells: 182
+New observed cells: 377
+
+============================================================
+TASK 3: PASS
+Saved: results/task3/task3_summary.json
+Saved: results/task3/resolution_comparison.csv
+Saved: results/task3/occupancy_grid_005.npz
+============================================================
+[PASS] Map dimensions and metadata
+[PASS] Actual hit position scoring
+[PASS] Offset position scoring
+[PASS] Unknown cell handling
+[PASS] Out-of-map coordinate rejection
+
+===== ADDITIONAL VALIDATION =====
+{
+  "task": "Week 5 Task 3 - Additional Validation",
+  "metadata_validation": "PASS",
+  "actual_hit_position": {
+    "cell": [
+      10,
+      30
+    ],
+    "log_odds": 0.85,
+    "probability": 0.7005671424739729
+  },
+  "offset_position": {
+    "cell": [
+      10,
+      29
+    ],
+    "offset_cells": 1.0,
+    "offset_distance_m": 0.1,
+    "log_odds": -0.4,
+    "probability": 0.401312339887548
+  },
+  "unknown_cell": {
+    "cell": [
+      0,
+      0
+    ],
+    "observed": false,
+    "classification": "unknown"
+  },
+  "boundary_test": {
+    "test": "outside_map_coordinate",
+    "result": "REJECTED",
+    "status": "PASS"
+  },
+  "overall": "PASS"
+}
+
+OVERALL: PASS
+Saved: /mnt/data/week5_build/Week5/results/task3/additional_validation.json
+VISUALIZATION: PASS
+Generated 3 figures.

@@ -1,0 +1,80 @@
+{
+  "task": "Week 5 Task 3",
+  "reload_validation": "PASS",
+  "metadata_validation": "PASS",
+  "array_validation": "PASS",
+  "occupancy_scores": {
+    "beam_id": 0,
+    "hit_cell": {
+      "row": 10,
+      "col": 30,
+      "log_odds": 0.85,
+      "probability": 0.7005671424739729,
+      "classification": "occupied"
+    },
+    "free_cell": {
+      "row": 5,
+      "col": 11,
+      "log_odds": -2.8,
+      "probability": 0.057324175898868755,
+      "classification": "free"
+    }
+  },
+  "repeated_evidence": {
+    "initial_log_odds": 0.85,
+    "repeated_hit_updates": [
+      {
+        "step": 1,
+        "log_odds": 1.7,
+        "probability": 0.8455347349164652
+      },
+      {
+        "step": 2,
+        "log_odds": 2.55,
+        "probability": 0.9275735146384823
+      },
+      {
+        "step": 3,
+        "log_odds": 3.4,
+        "probability": 0.9677045353015494
+      },
+      {
+        "step": 4,
+        "log_odds": 4.0,
+        "probability": 0.9820137900379085
+      }
+    ],
+    "saturated_log_odds": 4.0,
+    "saturated_probability": 0.9820137900379085,
+    "after_inverse_log_odds": 3.6,
+    "after_inverse_probability": 0.973403006423134,
+    "saturation_test": "PASS",
+    "inverse_evidence_test": "PASS"
+  },
+  "resolution_comparison": {
+    "original_resolution_m": 0.1,
+    "new_resolution_m": 0.05,
+    "original_dimensions": [
+      35,
+      36
+    ],
+    "new_dimensions": [
+      70,
+      72
+    ],
+    "original_observed_cells": 182,
+    "new_observed_cells": 377,
+    "original_beam0_path_cells": 25,
+    "new_beam0_path_cells": 49,
+    "original_scores": {
+      "hit_probability": 0.7005671424739729,
+      "free_probability": 0.057324175898868755
+    },
+    "new_scores": {
+      "hit_log_odds": 0.85,
+      "hit_probability": 0.7005671424739729,
+      "free_log_odds": -2.8,
+      "free_probability": 0.057324175898868755
+    }
+  }
+}
